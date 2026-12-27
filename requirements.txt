@@ -1,0 +1,7 @@
+supabase
+openai
+anthropic
+fastapi
+uvicorn
+python-dotenv
+tweepy

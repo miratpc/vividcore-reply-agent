@@ -30,7 +30,7 @@ class ReplyExample(BaseModel):
 
 class ReplyAction(BaseModel):
     reply_id: int
-    action: str  # "approve" (gönderildi olarak işaretle) veya "reject"
+    action: str  # "approve" (mark as sent) or "reject"
 
 
 @app.get("/replies/pending")
@@ -46,8 +46,8 @@ def get_pending_replies():
 
 @app.post("/replies/action")
 def reply_action(data: ReplyAction):
-    # X API programatik reply'ları kısıtladığı için burada Twitter'a gönderim YOK.
-    # Reply'ı sen Twitter'da elle atıyorsun, bu sadece durumu işaretler.
+    # Nothing is sent to Twitter here, because the X API restricts programmatic replies.
+    # You post the reply on Twitter by hand; this only updates its status.
     if data.action == "approve":
         supabase.table("generated_replies")\
             .update({"status": "approved"})\
@@ -60,7 +60,7 @@ def reply_action(data: ReplyAction):
             .eq("id", data.reply_id)\
             .execute()
         return {"status": "rejected"}
-    return {"status": "error", "message": "bilinmeyen action"}
+    return {"status": "error", "message": "unknown action"}
 
 
 @app.post("/examples/add")
@@ -79,7 +79,7 @@ def add_example(example: ReplyExample):
         "embedding": embedding
     }).execute()
 
-    return {"status": "ok", "message": "Örnek eklendi!"}
+    return {"status": "ok", "message": "Example added!"}
 
 
 @app.get("/examples")

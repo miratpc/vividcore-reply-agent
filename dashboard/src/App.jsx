@@ -43,7 +43,7 @@ function App() {
   const handleCopyAndOpen = (reply) => {
     navigator.clipboard.writeText(reply.reply_text);
     window.open(reply.monitored_tweets?.tweet_url, "_blank");
-    setMessage("📋 Kopyalandı! Twitter'da yapıştır ve gönder.");
+    setMessage("📋 Copied! Paste it on Twitter and send.");
     setTimeout(() => setMessage(""), 4000);
   };
 
@@ -51,12 +51,12 @@ function App() {
     if (!newExample.content) return;
     try {
       await axios.post(`${API}/examples/add`, newExample);
-      setMessage("✅ Örnek eklendi!");
+      setMessage("✅ Example added!");
       setNewExample({ content: "", like_count: 0, category: "pop_culture", source_tweet_context: "" });
       fetchData();
       setTimeout(() => setMessage(""), 3000);
     } catch (e) {
-      setMessage("❌ Hata oluştu!");
+      setMessage("❌ Something went wrong!");
     }
   };
 
@@ -72,10 +72,10 @@ function App() {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
         {[
-          { label: "Bekleyen", value: stats.pending_replies || 0 },
-          { label: "Onaylanan", value: stats.approved_replies || 0 },
-          { label: "Örnekler", value: stats.total_examples || 0 },
-          { label: "Hedef Hesap", value: stats.active_targets || 0 },
+          { label: "Pending", value: stats.pending_replies || 0 },
+          { label: "Approved", value: stats.approved_replies || 0 },
+          { label: "Examples", value: stats.total_examples || 0 },
+          { label: "Target Accounts", value: stats.active_targets || 0 },
         ].map(s => (
           <div key={s.label} style={{ background: "#f5f5f5", borderRadius: 8, padding: "12px 16px" }}>
             <div style={{ fontSize: 12, color: "#666" }}>{s.label}</div>
@@ -90,19 +90,19 @@ function App() {
             style={{ padding: "8px 20px", borderRadius: 6, border: "1px solid #ddd",
               background: activeTab === tab ? "#000" : "#fff",
               color: activeTab === tab ? "#fff" : "#000", cursor: "pointer" }}>
-            {tab === "replies" ? "Reply Onayla" : "Örnek Ekle"}
+            {tab === "replies" ? "Approve Replies" : "Add Example"}
           </button>
         ))}
         <button onClick={fetchData}
           style={{ padding: "8px 16px", borderRadius: 6, border: "1px solid #ddd", cursor: "pointer" }}>
-          Yenile
+          Refresh
         </button>
       </div>
 
       {activeTab === "replies" && (
         <div>
           {pendingReplies.length === 0 && (
-            <p style={{ color: "#888" }}>Bekleyen reply yok. Scraper'ı çalıştır!</p>
+            <p style={{ color: "#888" }}>No pending replies. Run the scraper!</p>
           )}
           {pendingReplies.map(reply => (
             <div key={reply.id} style={{ border: "1px solid #eee", borderRadius: 8, padding: 16, marginBottom: 12 }}>
@@ -118,17 +118,17 @@ function App() {
                 <button onClick={() => handleCopyAndOpen(reply)}
                   style={{ padding: "6px 16px", background: "#000", color: "#fff",
                     border: "none", borderRadius: 6, cursor: "pointer" }}>
-                  Kopyala & Twitter'ı Aç 📋
+                  Copy & Open Twitter 📋
                 </button>
                 <button onClick={() => handleAction(reply.id, "approve")}
                   style={{ padding: "6px 16px", background: "#fff", color: "#000",
                     border: "1px solid #ddd", borderRadius: 6, cursor: "pointer" }}>
-                  İşaretle: Gönderildi ✓
+                  Mark as Sent ✓
                 </button>
                 <button onClick={() => handleAction(reply.id, "reject")}
                   style={{ padding: "6px 16px", background: "#fff", color: "#000",
                     border: "1px solid #ddd", borderRadius: 6, cursor: "pointer" }}>
-                  Reddet ✗
+                  Reject ✗
                 </button>
               </div>
             </div>
@@ -139,16 +139,16 @@ function App() {
       {activeTab === "examples" && (
         <div>
           <div style={{ border: "1px solid #eee", borderRadius: 8, padding: 16, marginBottom: 20 }}>
-            <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Yeni Örnek Ekle</h3>
+            <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Add New Example</h3>
             <textarea
-              placeholder="Tutan reply metnini buraya yaz..."
+              placeholder="Write a reply that did well here..."
               value={newExample.content}
               onChange={e => setNewExample({ ...newExample, content: e.target.value })}
               style={{ width: "100%", height: 80, padding: 8, borderRadius: 6, border: "1px solid #ddd",
                 marginBottom: 8, boxSizing: "border-box", resize: "vertical" }}
             />
             <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-              <input type="number" placeholder="Like sayısı"
+              <input type="number" placeholder="Like count"
                 value={newExample.like_count}
                 onChange={e => setNewExample({ ...newExample, like_count: parseInt(e.target.value) || 0 })}
                 style={{ padding: 8, borderRadius: 6, border: "1px solid #ddd", width: 120 }}
@@ -156,15 +156,15 @@ function App() {
               <select value={newExample.category}
                 onChange={e => setNewExample({ ...newExample, category: e.target.value })}
                 style={{ padding: 8, borderRadius: 6, border: "1px solid #ddd", flex: 1 }}>
-                <option value="pop_culture">Pop Kültür</option>
-                <option value="music">Müzik</option>
+                <option value="pop_culture">Pop Culture</option>
+                <option value="music">Music</option>
                 <option value="film">Film</option>
-                <option value="tv">Dizi</option>
+                <option value="tv">TV Series</option>
                 <option value="ai">AI</option>
-                <option value="celebrity">Ünlü</option>
+                <option value="celebrity">Celebrity</option>
               </select>
             </div>
-            <input placeholder="Kaynak tweet (opsiyonel)"
+            <input placeholder="Source tweet (optional)"
               value={newExample.source_tweet_context}
               onChange={e => setNewExample({ ...newExample, source_tweet_context: e.target.value })}
               style={{ width: "100%", padding: 8, borderRadius: 6, border: "1px solid #ddd",
@@ -173,16 +173,16 @@ function App() {
             <button onClick={handleAddExample}
               style={{ padding: "8px 20px", background: "#000", color: "#fff",
                 border: "none", borderRadius: 6, cursor: "pointer" }}>
-              Ekle
+              Add
             </button>
           </div>
 
-          <h3 style={{ fontSize: 16, marginBottom: 12 }}>Mevcut Örnekler ({examples.length})</h3>
+          <h3 style={{ fontSize: 16, marginBottom: 12 }}>Existing Examples ({examples.length})</h3>
           {examples.map(ex => (
             <div key={ex.id} style={{ border: "1px solid #eee", borderRadius: 8, padding: 12, marginBottom: 8 }}>
               <div style={{ marginBottom: 4 }}>{ex.content}</div>
               <div style={{ fontSize: 12, color: "#888" }}>
-                {ex.like_count} like • {ex.category}
+                {ex.like_count} likes • {ex.category}
               </div>
             </div>
           ))}

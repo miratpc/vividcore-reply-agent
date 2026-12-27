@@ -15,10 +15,10 @@ client = tweepy.Client(
     wait_on_rate_limit=True
 )
 
-# Şu an sadece bu hesaplar taranıyor (her çalıştırmada 4 hesap = 8 API isteği)
+# Only these accounts are scanned for now (4 accounts = 8 API requests per run)
 TIER1 = ["PopCrave", "PopBase", "DiscussingFilm", "FilmUpdates"]
 
-# İleride açmak istersen: run_scraper içinde TIER1 + random.sample(TIER2, 5) yap
+# To enable these later, use TIER1 + random.sample(TIER2, 5) in run_scraper
 TIER2 = [
     "billboard", "netflix", "TheAIGRID", "DEADLINE", "CinemaBlend",
     "Variety", "EW", "RottenTomatoes", "IMDb", "PrimeVideo",
@@ -36,7 +36,7 @@ def get_user_id(username: str):
 
 
 def get_latest_unprocessed_tweet(username: str):
-    """Hesabın son 5 tweetine bakar (tek API isteği), işlenmemiş ilkini döndürür."""
+    """Checks the account's last 5 tweets (a single API request) and returns the first unprocessed one."""
     try:
         user_id = get_user_id(username)
         if not user_id:
@@ -44,7 +44,7 @@ def get_latest_unprocessed_tweet(username: str):
 
         tweets = client.get_users_tweets(
             id=user_id,
-            max_results=5,  # X API minimum 5 istiyor
+            max_results=5,  # the X API requires at least 5
             tweet_fields=["created_at", "text"],
             exclude=["retweets", "replies"]
         )
@@ -68,26 +68,26 @@ def get_latest_unprocessed_tweet(username: str):
         return None
 
     except Exception as e:
-        print(f"  ⚠️ {username} hatası: {e}")
+        print(f"  ⚠️ Error for {username}: {e}")
         return None
 
 
 def run_scraper():
     accounts = TIER1
 
-    print("\n🔍 Tarama başlıyor")
-    print(f"   Hesaplar: {accounts}")
+    print("\n🔍 Starting scan")
+    print(f"   Accounts: {accounts}")
 
     all_tweets = []
     for username in accounts:
-        print(f"  📡 @{username} taranıyor...")
+        print(f"  📡 Scanning @{username}...")
         tweet = get_latest_unprocessed_tweet(username)
         if tweet:
             tweet["username"] = username
             all_tweets.append(tweet)
         time.sleep(1)
 
-    print(f"\n✅ {len(all_tweets)} tweet çekildi, işleniyor...")
+    print(f"\n✅ {len(all_tweets)} tweets fetched, processing...")
 
     processed = 0
     for tweet in all_tweets:
@@ -101,7 +101,7 @@ def run_scraper():
             processed += 1
         time.sleep(2)
 
-    print(f"\n✅ Tamamlandı — {processed} yeni reply oluşturuldu")
+    print(f"\n✅ Done — {processed} new replies created")
 
 
 if __name__ == "__main__":

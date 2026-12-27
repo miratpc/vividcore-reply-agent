@@ -8,7 +8,7 @@ load_dotenv()
 
 BRAND_HANDLE = os.getenv("BRAND_HANDLE")
 if not BRAND_HANDLE:
-    raise RuntimeError("BRAND_HANDLE .env içinde tanımlı değil (örn. @your_handle)")
+    raise RuntimeError("BRAND_HANDLE is not set in .env (e.g. @your_handle)")
 
 supabase = create_client(os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY"))
 openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
@@ -30,7 +30,7 @@ def find_similar_replies(tweet_content: str, limit: int = 5) -> list:
         "match_threshold": 0.3,
         "match_count": limit
     }).execute()
-    print(f"  🔍 Vector search: {len(result.data)} benzer örnek bulundu")
+    print(f"  🔍 Vector search: {len(result.data)} similar examples found")
     return result.data
 
 
@@ -39,39 +39,39 @@ def generate_replies(tweet_content: str, account_handle: str) -> list:
 
     examples_text = ""
     if similar_replies:
-        examples_text = "\n\nGeçmişte tutan benzer yorumlar (sadece TON/STİL referansı, birebir kopyalama):\n"
+        examples_text = "\n\nSimilar comments that did well in the past (TONE/STYLE reference only, do not copy them word for word):\n"
         for r in similar_replies:
             examples_text += f"- {r['content']}\n"
 
-    prompt = f"""Sen {BRAND_HANDLE} Twitter hesabısın. AI, sinema, dizi ve pop kültür alanında içerik üretiyorsun.
+    prompt = f"""You are the Twitter account {BRAND_HANDLE}. You create content about AI, cinema, TV series and pop culture.
 
-Aşağıdaki tweete 1 reply yaz.
+Write 1 reply to the tweet below.
 
-KURALLAR:
-- Kısa ve etkili ol (max 2 cümle, gerekirse biraz uzayabilir)
-- İnsan gibi yaz, bot gibi değil
-- Esprili veya düşündürücü ol
-- Emoji kullanabilirsin ama abartma
-- İngilizce yaz (hedef kitle global)
+RULES:
+- Be short and punchy (max 2 sentences, it can run slightly longer if needed)
+- Write like a human, not like a bot
+- Be witty or thought-provoking
+- You can use emoji, but don't overdo it
+- Write in English (the target audience is global)
 
-ARAŞTIRMA TALİMATI:
-- Eğer tweet bir kişi, olay, dizi/film hakkında spesifik bilgi gerektiriyorsa (ölüm, final, ödül, kariyer detayı vb.), web_search kullanarak güncel ve doğru bilgi araştır
-- Araştırmadan sadece tweet metnindeki bilgiyle yetinme, gerçek bağlam ekle
-- Basit/genel tweetlerde (doğum günü, fotoğraf vb.) araştırma yapmana gerek yok
+RESEARCH INSTRUCTIONS:
+- If the tweet requires specific information about a person, event, or series/film (a death, finale, award, career detail, etc.), use web_search to research current and accurate information
+- Don't settle for only the information in the tweet text without researching; add real context
+- For simple/general tweets (a birthday, a photo, etc.) you don't need to do research
 
-GÜVENLİK KURALLARI (çok önemli):
-- SADECE doğrulanmış bilgiyle yorum yap, kişi hakkında bilmediğin/şüpheli bilgi ekleme
-- Spekülasyon yapma, doğrulanmamış iddialarda bulunma
-- Ölüm, hastalık, skandal, ayrılık gibi hassas konularda saygılı ve nötr bir ton kullan, asla alaycı olma
-- Kimseyi aşağılayan, küçümseyen veya hakaret içeren bir dil kullanma
-- Belirsizlik varsa genel ve güvenli bir yorum yap
+SAFETY RULES (very important):
+- Comment ONLY with verified information; don't add anything about a person that you don't know or that is doubtful
+- Don't speculate, and don't make unverified claims
+- On sensitive topics such as death, illness, scandal or a breakup, use a respectful and neutral tone; never be mocking
+- Don't use language that demeans, belittles or insults anyone
+- If there is uncertainty, write a general and safe comment
 
-ÇIKTI FORMATI (çok önemli):
-- SADECE reply metnini yaz. Açıklama, düşünce süreci, "bağlam yetersiz" gibi notlar YAZMA.
-- Yeterli bağlam olmasa bile sadece reply metnini yaz.
+OUTPUT FORMAT (very important):
+- Write ONLY the reply text. Do NOT write explanations, your thought process, or notes such as "insufficient context".
+- Even if there isn't enough context, write only the reply text.
 
 TWEET: {tweet_content}
-KAYNAK: {account_handle}
+SOURCE: {account_handle}
 {examples_text}"""
 
     message = anthropic_client.messages.create(
@@ -92,7 +92,7 @@ KAYNAK: {account_handle}
 
     response_text = response_text.strip()
 
-    # Claude açıklama + reply yazarsa son satırı (gerçek reply) al
+    # If Claude writes an explanation plus the reply, take the last line (the actual reply)
     if len(response_text) > 280 or "\n" in response_text:
         lines = [l.strip() for l in response_text.split("\n") if l.strip()]
         response_text = lines[-1] if lines else response_text
@@ -101,8 +101,8 @@ KAYNAK: {account_handle}
 
 
 def process_tweet(tweet_id: str, account_handle: str, content: str, tweet_url: str):
-    print(f"\n📌 Yeni tweet: {account_handle}")
-    print(f"İçerik: {content[:100]}...")
+    print(f"\n📌 New tweet: {account_handle}")
+    print(f"Content: {content[:100]}...")
 
     existing = supabase.table("generated_replies")\
         .select("id")\
@@ -110,7 +110,7 @@ def process_tweet(tweet_id: str, account_handle: str, content: str, tweet_url: s
         .execute()
 
     if existing.data:
-        print("  ⏭️ Zaten işlenmiş, atlanıyor")
+        print("  ⏭️ Already processed, skipping")
         return []
 
     supabase.table("monitored_tweets").upsert({
@@ -122,7 +122,7 @@ def process_tweet(tweet_id: str, account_handle: str, content: str, tweet_url: s
 
     replies = generate_replies(content, account_handle)
 
-    print("\n💬 Reply önerisi:")
+    print("\n💬 Suggested reply:")
     for i, reply in enumerate(replies, 1):
         print(f"{i}. {reply}")
         supabase.table("generated_replies").insert({
@@ -135,12 +135,12 @@ def process_tweet(tweet_id: str, account_handle: str, content: str, tweet_url: s
 
 
 if __name__ == "__main__":
-    print("✅ Bağlantılar test ediliyor...")
+    print("✅ Testing connections...")
     accounts = supabase.table("target_accounts").select("*").execute()
-    print(f"✅ Supabase bağlantısı OK — {len(accounts.data)} hedef hesap")
+    print(f"✅ Supabase connection OK — {len(accounts.data)} target accounts")
 
     test_replies = generate_replies(
         "Billie Eilish just announced her new album dropping next month!",
         "@PopCrave"
     )
-    print(f"\n✅ Claude bağlantısı OK — {test_replies[0]}")
+    print(f"\n✅ Claude connection OK — {test_replies[0]}")

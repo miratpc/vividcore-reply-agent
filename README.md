@@ -1,7 +1,5 @@
 # VividCore Reply Agent
 
-**English** | [Türkçe](README.tr.md)
-
 Fetches new tweets from selected X (Twitter) accounts, uses Claude to draft a reply suggestion for each one, and queues it in a dashboard for approval. You copy the reply and post it on X by hand; the system never sends anything automatically.
 
 ## How it works
@@ -38,7 +36,7 @@ winget install OpenJS.NodeJS.LTS
 winget install Git.Git
 ```
 
-**2. Installation.** Double-click `kur.bat` ("install"). It installs the packages, creates the `.env` file and opens it in Notepad.
+**2. Installation.** Double-click `setup.bat`. It installs the packages, creates the `.env` file and opens it in Notepad.
 
 **3. Keys.** Fill in `.env`:
 
@@ -58,10 +56,10 @@ venv\Scripts\python seed_examples.py
 
 ## Usage
 
-- `baslat.bat` ("start"): launches the API and the dashboard (http://localhost:3000)
-- `tara.bat` ("scan"): fetches new tweets and generates reply suggestions
+- `start.bat`: launches the API and the dashboard (http://localhost:3000)
+- `scan.bat`: fetches new tweets and generates reply suggestions
 
-The scanned accounts are in the `TIER1` list in `scraper.py`; the tone of the replies is set by the prompt in `agent.py`. The dashboard interface and the prompt instructions are in Turkish; the generated replies are in English.
+The scanned accounts are in the `TIER1` list in `scraper.py`; the tone of the replies is set by the prompt in `agent.py`.
 
 ## Security
 

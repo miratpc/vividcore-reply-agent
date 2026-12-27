@@ -1,5 +1,5 @@
--- Supabase projen silinmediyse bunu çalıştırmana GEREK YOK.
--- Sadece sıfırdan yeni proje açarsan SQL Editor'da çalıştır.
+-- You do NOT need to run this if your Supabase project already exists.
+-- Run it in the SQL Editor only when you set up a new project from scratch.
 
 create extension if not exists vector;
 
@@ -42,10 +42,10 @@ create table generated_replies (
   created_at timestamptz default now()
 );
 
--- Vector index bilerek yok: birkaç yüz örnekte tam tarama hem hızlı hem eksiksiz.
--- (ivfflat lists=100 bu boyutta benzer örneklerin çoğunu kaçırır.)
+-- There is no vector index on purpose: with a few hundred examples, a full scan is both fast and complete.
+-- (At this size, ivfflat with lists=100 would miss most of the similar examples.)
 
--- Tablolara sadece secret key ile (backend) erişilsin
+-- Only allow access to the tables with the secret key (backend)
 alter table target_accounts enable row level security;
 alter table monitored_tweets enable row level security;
 alter table reply_examples enable row level security;
